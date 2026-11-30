@@ -1,0 +1,8 @@
+               precision    recall  f1-score   support
+
+Standard (<6)       0.77      0.79      0.78       149
+   Good (>=6)       0.81      0.80      0.81       171
+
+     accuracy                           0.79       320
+    macro avg       0.79      0.79      0.79       320
+ weighted avg       0.79      0.79      0.79       320
