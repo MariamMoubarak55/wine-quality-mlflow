@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 import urllib.request
 
+import joblib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -30,6 +31,7 @@ from sklearn.preprocessing import StandardScaler
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 ARTIFACTS_DIR = BASE_DIR / "artifacts"
+MODELS_DIR = BASE_DIR / "models"
 DB_PATH = BASE_DIR / "mlflow.db"
 
 DATA_URL = (
@@ -138,6 +140,9 @@ def main() -> None:
     }
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    best_roc_auc = -1.0
+    best_pipeline = None
+    best_model_name = ""
 
     # 4. Train, evaluate, and log each model to MLflow
     for model_name, (estimator, hyperparams) in models.items():
@@ -220,6 +225,17 @@ def main() -> None:
                 f"F1={metrics['f1_score']:.4f} | ROC-AUC={metrics['roc_auc']:.4f} | "
                 f"CV-F1={metrics['cv_f1_mean']:.4f}"
             )
+
+            if metrics["roc_auc"] > best_roc_auc:
+                best_roc_auc = metrics["roc_auc"]
+                best_pipeline = pipeline
+                best_model_name = model_name
+
+    # Export best model for Streamlit deployment
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    best_model_path = MODELS_DIR / "best_model.joblib"
+    joblib.dump(best_pipeline, best_model_path)
+    print(f"\nSaved best model ({best_model_name}) to {best_model_path}")
 
     # 5. Verify recorded runs from MLflow
     runs = mlflow.search_runs(

@@ -43,6 +43,15 @@ python train_mlflow.py
 
 # 3. Launch MLflow UI
 mlflow ui --backend-store-uri "sqlite:///mlflow.db"
+
+# 4. Run the interactive Streamlit web app locally
+streamlit run app.py
 ```
 
-Then open `http://127.0.0.1:5000` in your browser to explore all logged runs.
+## Deploy Live on Streamlit Community Cloud
+
+Click the button below to publish the interactive app live for free:
+
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=MariamMoubarak55/wine-quality-mlflow&branch=main&mainModule=app.py)
+
+Then open `http://127.0.0.1:5000` (for MLflow UI) or `http://localhost:8501` (for Streamlit) in your browser.
